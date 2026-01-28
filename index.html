@@ -2,136 +2,83 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>DELHI PRIVATE SCHOOL - WS-2000 Dashboard</title>
+  <title>DELHI PRIVATE SCHOOL, SHARJAH - WS-2000 Dashboard</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: #0f172a;
-      color: #e5e7eb;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #020617;
+      color: #ffffff;
+      min-height: 100vh;
+
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     header {
-      padding: 15px;
+      width: 100%;
+      padding: 20px;
       text-align: center;
       background: #020617;
       font-size: 1.8rem;
-      color: #38bdf8;
       font-weight: bold;
+      color: #ffffff;
+      border-bottom: 1px solid #334155;
     }
 
     .dashboard {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 15px;
-      padding: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 24px;
+
+      padding: 40px;
+      align-content: center;
     }
 
     .card {
-      background: linear-gradient(145deg, #1e293b, #111827);
-      padding: 15px 10px;
-      border-radius: 18px;
+      background: #1e293b;
+      padding: 25px;
+      border-radius: 16px;
       text-align: center;
-      box-shadow: 0 6px 15px rgba(0,0,0,0.5);
-      transition: transform 0.2s, box-shadow 0.2s;
-      position: relative;
-    }
-
-    .card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 20px rgba(0,0,0,0.6);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
     }
 
     .label {
-      font-size: 0.85rem;
-      opacity: 0.7;
-      margin-bottom: 5px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 5px;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      opacity: 0.85;
     }
 
     .value {
-      font-size: 1.8rem;
-      font-weight: bold;
-      color: #22d3ee;
-    }
-
-    #refreshBtn {
-      display: inline-block;
-      margin: 20px auto;
-      padding: 12px 25px;
-      font-size: 1rem;
-      font-weight: bold;
-      border: none;
-      border-radius: 12px;
-      background: #38bdf8;
-      color: #0f172a;
-      cursor: pointer;
-      transition: background 0.3s, transform 0.2s;
-    }
-
-    #refreshBtn:hover {
-      background: #22cdee;
-      transform: translateY(-3px);
+      margin-top: 12px;
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: #ffffff;
     }
 
     footer {
+      width: 100%;
       text-align: center;
-      font-size: 0.75rem;
-      opacity: 0.6;
-      padding-bottom: 15px;
-    }
-
-    /* ======== WIND COMPASS ======== */
-    .compass-container {
-      position: relative;
-      width: 100px;
-      height: 100px;
-      margin: 10px auto 0;
-    }
-
-    .compass-circle {
-      width: 100px;
-      height: 100px;
-      border-radius: 50%;
-      border: 2px solid #22d3ee;
-      position: relative;
-    }
-
-    .compass-label {
-      position: absolute;
-      font-size: 0.6rem;
-      font-weight: bold;
-      color: #facc15;
-      transform: translate(-50%, -50%);
-    }
-
-    .arrow {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform-origin: bottom center;
-      font-size: 1.5rem;
-      color: #facc15;
-      transform: rotate(0deg);
-    }
-
-    @media (max-width: 480px) {
-      header { font-size: 1.5rem; padding: 12px; }
-      .value { font-size: 1.5rem; }
-      #refreshBtn { width: 90%; padding: 12px; font-size: 1rem; }
-      .dashboard { padding: 15px; gap: 12px; }
-      .compass-container { width: 80px; height: 80px; }
-      .compass-circle { width: 80px; height: 80px; }
-      .arrow { font-size: 1.2rem; }
+      font-size: 0.85rem;
+      color: #ffffff;
+      opacity: 0.7;
+      padding: 15px 0 20px;
     }
   </style>
 </head>
+
 <body>
 
 <header>
@@ -141,67 +88,44 @@
 
 <div class="dashboard">
   <div class="card">
-    <div class="label"><i class="fas fa-thermometer-half"></i> Temperature</div>
+    <div class="label">Temperature</div>
     <div class="value" id="temp">-- °C</div>
   </div>
 
   <div class="card">
-    <div class="label"><i class="fas fa-tint"></i> Humidity</div>
+    <div class="label">Humidity</div>
     <div class="value" id="humidity">-- %</div>
   </div>
 
   <div class="card">
-    <div class="label"><i class="fas fa-wind"></i> Wind Speed</div>
+    <div class="label">Wind Speed</div>
     <div class="value" id="wind">-- m/s</div>
   </div>
 
   <div class="card">
-    <div class="label"><i class="fas fa-location-arrow"></i> Wind Direction</div>
-    <div class="value" id="windDir">--</div>
-
-    <div class="compass-container">
-      <div class="compass-circle">
-        <span class="compass-label" style="top:0%; left:50%;">N</span>
-        <span class="compass-label" style="top:15%; left:85%;">NE</span>
-        <span class="compass-label" style="top:50%; left:100%;">E</span>
-        <span class="compass-label" style="top:85%; left:85%;">SE</span>
-        <span class="compass-label" style="top:100%; left:50%;">S</span>
-        <span class="compass-label" style="top:85%; left:15%;">SW</span>
-        <span class="compass-label" style="top:50%; left:0%;">W</span>
-        <span class="compass-label" style="top:15%; left:15%;">NW</span>
-      </div>
-      <i class="fas fa-arrow-up arrow" id="windArrow"></i>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="label"><i class="fas fa-tachometer-alt"></i> Pressure</div>
+    <div class="label">Pressure</div>
     <div class="value" id="pressure">-- hPa</div>
   </div>
 
   <div class="card">
-    <div class="label"><i class="fas fa-cloud-rain"></i> Rain (Today)</div>
+    <div class="label">Rain (Today)</div>
     <div class="value" id="rain">-- mm</div>
   </div>
 
   <div class="card">
-    <div class="label"><i class="fas fa-clock"></i> Device Last Reading</div>
+    <div class="label">Device Last Reading</div>
     <div class="value" id="deviceTime">--</div>
   </div>
 
   <div class="card">
-    <div class="label"><i class="fas fa-clock"></i> Dashboard Fetch Time</div>
+    <div class="label">Dashboard Fetch Time</div>
     <div class="value" id="time">--</div>
   </div>
 
   <div class="card">
-    <div class="label"><i class="fas fa-clock"></i> Current Time</div>
-    <div class="value" id="currentTime">--:--:--</div>
+    <div class="label">Current Time</div>
+    <div class="value" id="currentTime">--</div>
   </div>
-</div>
-
-<div style="text-align:center;">
-  <button id="refreshBtn">🔄 Refresh Data</button>
 </div>
 
 <footer>
@@ -209,54 +133,67 @@
 </footer>
 
 <script>
-const API_KEY = "72584bc3dbea469daa22b84b36dda106efbf205dd5d0437f841e1ca52b987aa0";
-const APPLICATION_KEY = "e3d981ee7f0f459babc2bc9ae411211ef60c7d337a8f4a6a84ca5e3d104ec411";
-const MAC_ADDRESS = "C8:C9:A3:26:48:B4";
-const URL = `https://api.ambientweather.net/v1/devices?applicationKey=${APPLICATION_KEY}&apiKey=${API_KEY}`;
+  // ===============================
+  // 🔑 AMBIENT WEATHER SETTINGS
+  // ===============================
+  const API_KEY = "72584bc3dbea469daa22b84b36dda106efbf205dd5d0437f841e1ca52b987aa0";
+  const APPLICATION_KEY = "e3d981ee7f0f459babc2bc9ae411211ef60c7d337a8f4a6a84ca5e3d104ec411";
+  const MAC_ADDRESS = "C8:C9:A3:26:48:B4";
 
-function degToCompass(num) {
-  const val = Math.floor((num / 22.5) + 0.5);
-  const directions = ["N","NNE","NE","ENE","E","ESE","SE","SSE",
-                      "S","SSW","SW","WSW","W","WNW","NW","NNW"];
-  return directions[(val % 16)];
-}
+  const URL = `https://api.ambientweather.net/v1/devices?applicationKey=${APPLICATION_KEY}&apiKey=${API_KEY}`;
 
-async function loadWeather() {
-  try {
-    const response = await fetch(URL);
-    const data = await response.json();
-    const device = data.find(dev => dev.macAddress === MAC_ADDRESS);
-    if (!device) throw new Error("Device not found!");
-    const d = device.lastData;
+  // ===============================
+  // 🌦 WEATHER DATA FETCH
+  // ===============================
+  async function loadWeather() {
+    try {
+      const response = await fetch(URL);
+      const data = await response.json();
 
-    document.getElementById("temp").innerText = ((d.tempf - 32) * 5 / 9).toFixed(1) + " °C";
-    document.getElementById("humidity").innerText = d.humidity + " %";
-    document.getElementById("wind").innerText = (d.windspeedmph * 0.447).toFixed(1) + " m/s";
-    document.getElementById("pressure").innerText = d.baromrelin + " hPa";
-    document.getElementById("rain").innerText = (d.dailyrainin * 25.4).toFixed(1) + " mm";
-    document.getElementById("deviceTime").innerText = new Date(d.dateutc).toLocaleString('en-GB');
-    document.getElementById("time").innerText = new Date().toLocaleString('en-GB');
+      const device = data.find(dev => dev.macAddress === MAC_ADDRESS);
+      if (!device) throw new Error("Device not found");
 
-    const compassDir = degToCompass(d.winddir);
-    document.getElementById("windDir").innerText = `${compassDir} (${d.winddir}°)`;
+      const d = device.lastData;
 
-    document.getElementById("windArrow").style.transform = `rotate(${d.winddir}deg)`;
-  } catch (err) {
-    console.error("Error fetching weather data:", err);
+      document.getElementById("temp").innerText =
+        ((d.tempf - 32) * 5 / 9).toFixed(1) + " °C";
+
+      document.getElementById("humidity").innerText =
+        d.humidity + " %";
+
+      document.getElementById("wind").innerText =
+        (d.windspeedmph * 0.447).toFixed(1) + " m/s";
+
+      document.getElementById("pressure").innerText =
+        d.baromrelin + " hPa";
+
+      document.getElementById("rain").innerText =
+        (d.dailyrainin * 25.4).toFixed(1) + " mm";
+
+      document.getElementById("deviceTime").innerText =
+        new Date(d.dateutc).toLocaleString('en-GB');
+
+      document.getElementById("time").innerText =
+        new Date().toLocaleString('en-GB');
+
+    } catch (err) {
+      console.error("Weather fetch error:", err);
+    }
   }
-}
 
-loadWeather();
-setInterval(loadWeather, 60000);
-document.getElementById("refreshBtn").addEventListener("click", loadWeather);
+  loadWeather();
+  setInterval(loadWeather, 60000);
 
-function updateCurrentTime() {
-  const now = new Date();
-  const options = { hour:'2-digit', minute:'2-digit', second:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' };
-  document.getElementById("currentTime").innerText = now.toLocaleString('en-GB', options);
-}
-updateCurrentTime();
-setInterval(updateCurrentTime, 1000);
+  // ===============================
+  // ⏰ LIVE CLOCK
+  // ===============================
+  function updateCurrentTime() {
+    document.getElementById("currentTime").innerText =
+      new Date().toLocaleString('en-GB');
+  }
+
+  updateCurrentTime();
+  setInterval(updateCurrentTime, 1000);
 </script>
 
 </body>
