@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +17,6 @@
       background: #020617;
       color: #ffffff;
       min-height: 100vh;
-
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -37,11 +37,9 @@
       flex: 1;
       width: 100%;
       max-width: 1200px;
-
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 24px;
-
       padding: 40px;
       align-content: center;
     }
@@ -87,6 +85,7 @@
 </header>
 
 <div class="dashboard">
+
   <div class="card">
     <div class="label">Temperature</div>
     <div class="value" id="temp">-- °C</div>
@@ -103,8 +102,8 @@
   </div>
 
   <div class="card">
-    <div class="label">Pressure</div>
-    <div class="value" id="pressure">-- inHg</div>
+    <div class="label">Atmospheric Pressure</div>
+    <div class="value" id="pressure">-- hPa</div>
   </div>
 
   <div class="card">
@@ -126,6 +125,7 @@
     <div class="label">Current Time</div>
     <div class="value" id="currentTime">--</div>
   </div>
+
 </div>
 
 <footer>
@@ -133,67 +133,108 @@
 </footer>
 
 <script>
+
   // ===============================
-  // 🔑 AMBIENT WEATHER SETTINGS
+  // AMBIENT WEATHER SETTINGS
   // ===============================
-  const API_KEY = "72584bc3dbea469daa22b84b36dda106efbf205dd5d0437f841e1ca52b987aa0";
-  const APPLICATION_KEY = "e3d981ee7f0f459babc2bc9ae411211ef60c7d337a8f4a6a84ca5e3d104ec411";
+
+  // IMPORTANT: Enter your newly regenerated API keys.
+  const API_KEY = "YOUR_NEW_API_KEY";
+  const APPLICATION_KEY = "YOUR_NEW_APPLICATION_KEY";
+
   const MAC_ADDRESS = "C8:C9:A3:26:48:B4";
 
-  const URL = `https://api.ambientweather.net/v1/devices?applicationKey=${APPLICATION_KEY}&apiKey=${API_KEY}`;
+  const URL =
+    `https://api.ambientweather.net/v1/devices?applicationKey=${APPLICATION_KEY}&apiKey=${API_KEY}`;
 
   // ===============================
-  // 🌦 WEATHER DATA FETCH
+  // WEATHER DATA FETCH
   // ===============================
+
   async function loadWeather() {
+
     try {
+
       const response = await fetch(URL);
+
+      if (!response.ok) {
+        throw new Error("API request failed: " + response.status);
+      }
+
       const data = await response.json();
 
-      const device = data.find(dev => dev.macAddress === MAC_ADDRESS);
-      if (!device) throw new Error("Device not found");
+      const device = data.find(
+        dev => dev.macAddress === MAC_ADDRESS
+      );
+
+      if (!device) {
+        throw new Error("Device not found");
+      }
 
       const d = device.lastData;
 
+      // TEMPERATURE (Fahrenheit to Celsius)
       document.getElementById("temp").innerText =
         ((d.tempf - 32) * 5 / 9).toFixed(1) + " °C";
 
+      // HUMIDITY
       document.getElementById("humidity").innerText =
         d.humidity + " %";
 
+      // WIND SPEED (mph to m/s)
       document.getElementById("wind").innerText =
-        (d.windspeedmph * 0.447).toFixed(1) + " m/s";
+        (d.windspeedmph * 0.44704).toFixed(1) + " m/s";
+
+      // ATMOSPHERIC PRESSURE (inHg to hPa)
+      const pressureHpa = Number(d.baromrelin) * 33.8639;
 
       document.getElementById("pressure").innerText =
-        d.baromrelin + " hPa";
+        Number.isFinite(pressureHpa)
+          ? pressureHpa.toFixed(1) + " hPa"
+          : "-- hPa";
 
+      // RAINFALL (inches to mm)
       document.getElementById("rain").innerText =
         (d.dailyrainin * 25.4).toFixed(1) + " mm";
 
+      // DEVICE LAST READING TIME
       document.getElementById("deviceTime").innerText =
-        new Date(d.dateutc).toLocaleString('en-GB');
+        new Date(d.dateutc).toLocaleString("en-GB");
 
+      // DASHBOARD FETCH TIME
       document.getElementById("time").innerText =
-        new Date().toLocaleString('en-GB');
+        new Date().toLocaleString("en-GB");
 
     } catch (err) {
+
       console.error("Weather fetch error:", err);
+
     }
+
   }
 
+  // Initial weather data fetch
   loadWeather();
+
+  // Refresh weather data every 60 seconds
   setInterval(loadWeather, 60000);
 
   // ===============================
-  // ⏰ LIVE CLOCK
+  // LIVE CLOCK
   // ===============================
+
   function updateCurrentTime() {
+
     document.getElementById("currentTime").innerText =
-      new Date().toLocaleString('en-GB');
+      new Date().toLocaleString("en-GB");
+
   }
 
   updateCurrentTime();
+
+  // Update clock every second
   setInterval(updateCurrentTime, 1000);
+
 </script>
 
 </body>
