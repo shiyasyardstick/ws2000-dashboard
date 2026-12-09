@@ -74,6 +74,26 @@
       opacity: 0.7;
       padding: 15px 0 20px;
     }
+
+    @media (max-width: 600px) {
+      header {
+        font-size: 1.35rem;
+      }
+
+      .dashboard {
+        padding: 20px;
+        gap: 15px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .card {
+        padding: 18px 10px;
+      }
+
+      .value {
+        font-size: 1.65rem;
+      }
+    }
   </style>
 </head>
 
@@ -134,106 +154,166 @@
 
 <script>
 
-  // ===============================
-  // AMBIENT WEATHER SETTINGS
-  // ===============================
+// =====================================
+// AMBIENT WEATHER API SETTINGS
+// =====================================
 
-  // IMPORTANT: Enter your newly regenerated API keys.
-  const API_KEY = "YOUR_NEW_API_KEY";
-  const APPLICATION_KEY = "YOUR_NEW_APPLICATION_KEY";
+// Enter your valid regenerated API keys.
+// Do not publish API keys in a public repository.
 
-  const MAC_ADDRESS = "C8:C9:A3:26:48:B4";
+const API_KEY = "YOUR_NEW_API_KEY";
+const APPLICATION_KEY = "YOUR_NEW_APPLICATION_KEY";
 
-  const URL =
-    `https://api.ambientweather.net/v1/devices?applicationKey=${APPLICATION_KEY}&apiKey=${API_KEY}`;
+const MAC_ADDRESS = "C8:C9:A3:26:48:B4";
 
-  // ===============================
-  // WEATHER DATA FETCH
-  // ===============================
+const URL =
+  `https://api.ambientweather.net/v1/devices?applicationKey=${APPLICATION_KEY}&apiKey=${API_KEY}`;
 
-  async function loadWeather() {
 
-    try {
+// =====================================
+// FETCH WEATHER DATA
+// =====================================
 
-      const response = await fetch(URL);
+async function loadWeather() {
 
-      if (!response.ok) {
-        throw new Error("API request failed: " + response.status);
-      }
+  try {
 
-      const data = await response.json();
+    console.log("Fetching WS-2000 weather data...");
 
-      const device = data.find(
-        dev => dev.macAddress === MAC_ADDRESS
-      );
+    const response = await fetch(URL, {
+      cache: "no-store"
+    });
 
-      if (!device) {
-        throw new Error("Device not found");
-      }
-
-      const d = device.lastData;
-
-      // TEMPERATURE (Fahrenheit to Celsius)
-      document.getElementById("temp").innerText =
-        ((d.tempf - 32) * 5 / 9).toFixed(1) + " °C";
-
-      // HUMIDITY
-      document.getElementById("humidity").innerText =
-        d.humidity + " %";
-
-      // WIND SPEED (mph to m/s)
-      document.getElementById("wind").innerText =
-        (d.windspeedmph * 0.44704).toFixed(1) + " m/s";
-
-      // ATMOSPHERIC PRESSURE (inHg to hPa)
-      const pressureHpa = Number(d.baromrelin) * 33.8639;
-
-      document.getElementById("pressure").innerText =
-        Number.isFinite(pressureHpa)
-          ? pressureHpa.toFixed(1) + " hPa"
-          : "-- hPa";
-
-      // RAINFALL (inches to mm)
-      document.getElementById("rain").innerText =
-        (d.dailyrainin * 25.4).toFixed(1) + " mm";
-
-      // DEVICE LAST READING TIME
-      document.getElementById("deviceTime").innerText =
-        new Date(d.dateutc).toLocaleString("en-GB");
-
-      // DASHBOARD FETCH TIME
-      document.getElementById("time").innerText =
-        new Date().toLocaleString("en-GB");
-
-    } catch (err) {
-
-      console.error("Weather fetch error:", err);
-
+    if (!response.ok) {
+      throw new Error("API Error: " + response.status);
     }
 
-  }
+    const data = await response.json();
 
-  // Initial weather data fetch
-  loadWeather();
+    const device = data.find(
+      dev => dev.macAddress &&
+      dev.macAddress.toUpperCase() === MAC_ADDRESS
+    );
 
-  // Refresh weather data every 60 seconds
-  setInterval(loadWeather, 60000);
+    if (!device) {
+      throw new Error("WS-2000 device not found");
+    }
 
-  // ===============================
-  // LIVE CLOCK
-  // ===============================
+    const d = device.lastData;
 
-  function updateCurrentTime() {
+    if (!d) {
+      throw new Error("No weather data available");
+    }
 
-    document.getElementById("currentTime").innerText =
+
+    // =====================================
+    // TEMPERATURE (FAHRENHEIT TO CELSIUS)
+    // =====================================
+
+    document.getElementById("temp").innerText =
+      ((Number(d.tempf) - 32) * 5 / 9).toFixed(1) + " °C";
+
+
+    // =====================================
+    // HUMIDITY
+    // =====================================
+
+    document.getElementById("humidity").innerText =
+      d.humidity + " %";
+
+
+    // =====================================
+    // WIND SPEED (MPH TO M/S)
+    // =====================================
+
+    document.getElementById("wind").innerText =
+      (Number(d.windspeedmph) * 0.44704).toFixed(1) + " m/s";
+
+
+    // =====================================
+    // ATMOSPHERIC PRESSURE (inHg)
+    // NO CONVERSION
+    // =====================================
+
+    const pressure = Number(d.baromrelin);
+
+    document.getElementById("pressure").innerText =
+      Number.isFinite(pressure)
+        ? pressure.toFixed(3) + " inHg"
+        : "-- inHg";
+
+
+    // =====================================
+    // RAINFALL (INCHES TO MM)
+    // =====================================
+
+    document.getElementById("rain").innerText =
+      (Number(d.dailyrainin) * 25.4).toFixed(1) + " mm";
+
+
+    // =====================================
+    // DEVICE LAST READING TIME
+    // =====================================
+
+    document.getElementById("deviceTime").innerText =
+      d.dateutc
+        ? new Date(d.dateutc).toLocaleString("en-GB")
+        : "--";
+
+
+    // =====================================
+    // DASHBOARD FETCH TIME
+    // =====================================
+
+    document.getElementById("time").innerText =
       new Date().toLocaleString("en-GB");
 
+
+    console.log("Weather data updated successfully.");
+    console.log("Pressure:", pressure, "inHg");
+    console.log("Device last reading:", d.dateutc);
+
   }
 
-  updateCurrentTime();
+  catch (err) {
 
-  // Update clock every second
-  setInterval(updateCurrentTime, 1000);
+    console.error("Weather fetch error:", err);
+
+    document.getElementById("pressure").innerText = "API ERROR";
+
+  }
+
+}
+
+
+// =====================================
+// INITIAL WEATHER UPDATE
+// =====================================
+
+loadWeather();
+
+
+// =====================================
+// AUTO REFRESH EVERY 60 SECONDS
+// =====================================
+
+setInterval(loadWeather, 60000);
+
+
+// =====================================
+// LIVE CLOCK
+// =====================================
+
+function updateCurrentTime() {
+
+  document.getElementById("currentTime").innerText =
+    new Date().toLocaleString("en-GB");
+
+}
+
+updateCurrentTime();
+
+setInterval(updateCurrentTime, 1000);
 
 </script>
 
